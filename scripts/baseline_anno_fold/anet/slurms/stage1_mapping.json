@@ -1,0 +1,212 @@
+[
+  {
+    "method": "npl",
+    "setting": "train8_zero88_fold1",
+    "slurm": "anet_npl_train8_zero88_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero88_fold1_seed42/20261104_222530_3486477/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero88_fold1.py"
+  },
+  {
+    "method": "npl",
+    "setting": "train8_zero92_fold1",
+    "slurm": "anet_npl_train8_zero92_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero92_fold1_seed42/20261105_000438_1481175/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero92_fold1.py"
+  },
+  {
+    "method": "npl",
+    "setting": "train16_zero76_fold1",
+    "slurm": "anet_npl_train16_zero76_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero76_fold1_seed42/20261105_012530_3278950/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero76_fold1.py"
+  },
+  {
+    "method": "npl",
+    "setting": "train16_zero84_fold1",
+    "slurm": "anet_npl_train16_zero84_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero84_fold1_seed42/20261105_035812_2649091/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero84_fold1.py"
+  },
+  {
+    "method": "npl",
+    "setting": "train32_zero52_fold1",
+    "slurm": "anet_npl_train32_zero52_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero52_fold1_seed42/20261105_060021_1204364/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero52_fold1.py"
+  },
+  {
+    "method": "npl",
+    "setting": "train32_zero68_fold1",
+    "slurm": "anet_npl_train32_zero68_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero68_fold1_seed42/20261105_102203_3392928/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero68_fold1.py"
+  },
+  {
+    "method": "apl",
+    "setting": "train8_zero88_fold1",
+    "slurm": "anet_apl_train8_zero88_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero88_fold1_seed42/20261104_222530_3486477/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero88_fold1.py"
+  },
+  {
+    "method": "apl",
+    "setting": "train8_zero92_fold1",
+    "slurm": "anet_apl_train8_zero92_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero92_fold1_seed42/20261105_000438_1481175/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero92_fold1.py"
+  },
+  {
+    "method": "apl",
+    "setting": "train16_zero76_fold1",
+    "slurm": "anet_apl_train16_zero76_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero76_fold1_seed42/20261105_012530_3278950/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero76_fold1.py"
+  },
+  {
+    "method": "apl",
+    "setting": "train16_zero84_fold1",
+    "slurm": "anet_apl_train16_zero84_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero84_fold1_seed42/20261105_035812_2649091/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero84_fold1.py"
+  },
+  {
+    "method": "apl",
+    "setting": "train32_zero52_fold1",
+    "slurm": "anet_apl_train32_zero52_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero52_fold1_seed42/20261105_060021_1204364/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero52_fold1.py"
+  },
+  {
+    "method": "apl",
+    "setting": "train32_zero68_fold1",
+    "slurm": "anet_apl_train32_zero68_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero68_fold1_seed42/20261105_102203_3392928/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero68_fold1.py"
+  },
+  {
+    "method": "pseudoformer",
+    "setting": "train8_zero88_fold1",
+    "slurm": "anet_pseudoformer_train8_zero88_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero88_fold1_seed42/20261104_222530_3486477/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero88_fold1.py"
+  },
+  {
+    "method": "pseudoformer",
+    "setting": "train8_zero92_fold1",
+    "slurm": "anet_pseudoformer_train8_zero92_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero92_fold1_seed42/20261105_000438_1481175/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero92_fold1.py"
+  },
+  {
+    "method": "pseudoformer",
+    "setting": "train16_zero76_fold1",
+    "slurm": "anet_pseudoformer_train16_zero76_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero76_fold1_seed42/20261105_012530_3278950/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero76_fold1.py"
+  },
+  {
+    "method": "pseudoformer",
+    "setting": "train16_zero84_fold1",
+    "slurm": "anet_pseudoformer_train16_zero84_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero84_fold1_seed42/20261105_035812_2649091/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero84_fold1.py"
+  },
+  {
+    "method": "pseudoformer",
+    "setting": "train32_zero52_fold1",
+    "slurm": "anet_pseudoformer_train32_zero52_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero52_fold1_seed42/20261105_060021_1204364/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero52_fold1.py"
+  },
+  {
+    "method": "pseudoformer",
+    "setting": "train32_zero68_fold1",
+    "slurm": "anet_pseudoformer_train32_zero68_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero68_fold1_seed42/20261105_102203_3392928/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero68_fold1.py"
+  },
+  {
+    "method": "fustal",
+    "setting": "train8_zero88_fold1",
+    "slurm": "anet_fustal_train8_zero88_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero88_fold1_seed42/20261104_222530_3486477/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero88_fold1.py"
+  },
+  {
+    "method": "fustal",
+    "setting": "train8_zero92_fold1",
+    "slurm": "anet_fustal_train8_zero92_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero92_fold1_seed42/20261105_000438_1481175/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero92_fold1.py"
+  },
+  {
+    "method": "fustal",
+    "setting": "train16_zero76_fold1",
+    "slurm": "anet_fustal_train16_zero76_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero76_fold1_seed42/20261105_012530_3278950/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero76_fold1.py"
+  },
+  {
+    "method": "fustal",
+    "setting": "train16_zero84_fold1",
+    "slurm": "anet_fustal_train16_zero84_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero84_fold1_seed42/20261105_035812_2649091/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero84_fold1.py"
+  },
+  {
+    "method": "fustal",
+    "setting": "train32_zero52_fold1",
+    "slurm": "anet_fustal_train32_zero52_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero52_fold1_seed42/20261105_060021_1204364/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero52_fold1.py"
+  },
+  {
+    "method": "fustal",
+    "setting": "train32_zero68_fold1",
+    "slurm": "anet_fustal_train32_zero68_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero68_fold1_seed42/20261105_102203_3392928/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero68_fold1.py"
+  },
+  {
+    "method": "gaufuse",
+    "setting": "train8_zero88_fold1",
+    "slurm": "anet_gaufuse_train8_zero88_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero88_fold1_seed42/20261104_222530_3486477/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero88_fold1.py"
+  },
+  {
+    "method": "gaufuse",
+    "setting": "train8_zero92_fold1",
+    "slurm": "anet_gaufuse_train8_zero92_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train8_zero92_fold1_seed42/20261105_000438_1481175/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train8_zero92_fold1.py"
+  },
+  {
+    "method": "gaufuse",
+    "setting": "train16_zero76_fold1",
+    "slurm": "anet_gaufuse_train16_zero76_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero76_fold1_seed42/20261105_012530_3278950/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero76_fold1.py"
+  },
+  {
+    "method": "gaufuse",
+    "setting": "train16_zero84_fold1",
+    "slurm": "anet_gaufuse_train16_zero84_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train16_zero84_fold1_seed42/20261105_035812_2649091/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train16_zero84_fold1.py"
+  },
+  {
+    "method": "gaufuse",
+    "setting": "train32_zero52_fold1",
+    "slurm": "anet_gaufuse_train32_zero52_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero52_fold1_seed42/20261105_060021_1204364/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero52_fold1.py"
+  },
+  {
+    "method": "gaufuse",
+    "setting": "train32_zero68_fold1",
+    "slurm": "anet_gaufuse_train32_zero68_fold1_stage2_3.slurm",
+    "checkpoint_relative_to_stage1_root": "gt_only_frozen_train32_zero68_fold1_seed42/20261105_102203_3392928/gpu8_id0/checkpoint/epoch_9.pth",
+    "config": "stage1_configs/train32_zero68_fold1.py"
+  }
+]

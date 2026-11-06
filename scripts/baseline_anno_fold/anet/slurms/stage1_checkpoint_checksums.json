@@ -1,0 +1,44 @@
+[
+  {
+    "setting": "train8_zero88_fold1",
+    "checkpoint": "exp/anet/adatad/gt_only/gt_only_frozen_train8_zero88_fold1_seed42/20261104_222530_3486477/gpu8_id0/checkpoint/epoch_9.pth",
+    "bytes": 2561782613,
+    "sha256": "ee4ab21d6e4a6294aa49f5ac6d00206cf8fec8bd8162aedbe449c7084e15e1c2",
+    "config": "scripts/baseline_anno_fold/anet/slurms/stage1_configs/train8_zero88_fold1.py"
+  },
+  {
+    "setting": "train8_zero92_fold1",
+    "checkpoint": "exp/anet/adatad/gt_only/gt_only_frozen_train8_zero92_fold1_seed42/20261105_000438_1481175/gpu8_id0/checkpoint/epoch_9.pth",
+    "bytes": 2561782613,
+    "sha256": "82c9808f820ef09f2e556868b92bd15e47cdd8357a3f12ff2803534f576d357f",
+    "config": "scripts/baseline_anno_fold/anet/slurms/stage1_configs/train8_zero92_fold1.py"
+  },
+  {
+    "setting": "train16_zero76_fold1",
+    "checkpoint": "exp/anet/adatad/gt_only/gt_only_frozen_train16_zero76_fold1_seed42/20261105_012530_3278950/gpu8_id0/checkpoint/epoch_9.pth",
+    "bytes": 2561782613,
+    "sha256": "983e7ef6ca83c4c8a352b9600d609357d40fe0f3017b1f76a692d2708b013dbe",
+    "config": "scripts/baseline_anno_fold/anet/slurms/stage1_configs/train16_zero76_fold1.py"
+  },
+  {
+    "setting": "train16_zero84_fold1",
+    "checkpoint": "exp/anet/adatad/gt_only/gt_only_frozen_train16_zero84_fold1_seed42/20261105_035812_2649091/gpu8_id0/checkpoint/epoch_9.pth",
+    "bytes": 2561782613,
+    "sha256": "6362d2edb19bcebab630e7cf23b85d38b255376334f3097f709c7780ce594696",
+    "config": "scripts/baseline_anno_fold/anet/slurms/stage1_configs/train16_zero84_fold1.py"
+  },
+  {
+    "setting": "train32_zero52_fold1",
+    "checkpoint": "exp/anet/adatad/gt_only/gt_only_frozen_train32_zero52_fold1_seed42/20261105_060021_1204364/gpu8_id0/checkpoint/epoch_9.pth",
+    "bytes": 2561782613,
+    "sha256": "d91cf80b9444c2fc8dbc998602c3de79d6220ad3f5a3618b9135155f8aaa2bbe",
+    "config": "scripts/baseline_anno_fold/anet/slurms/stage1_configs/train32_zero52_fold1.py"
+  },
+  {
+    "setting": "train32_zero68_fold1",
+    "checkpoint": "exp/anet/adatad/gt_only/gt_only_frozen_train32_zero68_fold1_seed42/20261105_102203_3392928/gpu8_id0/checkpoint/epoch_9.pth",
+    "bytes": 2561782613,
+    "sha256": "be763143c6d481625d8b6952a3985da4ca66c5ff6046d7dc392b9de01f534624",
+    "config": "scripts/baseline_anno_fold/anet/slurms/stage1_configs/train32_zero68_fold1.py"
+  }
+]

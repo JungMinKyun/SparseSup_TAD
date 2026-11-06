@@ -40,7 +40,7 @@ class Attention(BaseModule):
         attn_drop_rate: float = 0.0,
         drop_rate: float = 0.0,
         init_cfg: OptConfigType = None,
-        **kwargs
+        **kwargs,
     ) -> None:
         super().__init__(init_cfg=init_cfg)
         self.embed_dims = embed_dims
@@ -136,7 +136,7 @@ class Block(BaseModule):
         norm_cfg: ConfigType = dict(type="LN", eps=1e-6),
         init_cfg: OptConfigType = None,
         with_cp: bool = False,
-        **kwargs
+        **kwargs,
     ) -> None:
         super().__init__(init_cfg=init_cfg)
 
@@ -259,7 +259,7 @@ class VisionTransformerCP(BaseModule):
             dict(type="TruncNormal", layer="Linear", std=0.02, bias=0.0),
             dict(type="Constant", layer="LayerNorm", val=1.0, bias=0.0),
         ],
-        **kwargs
+        **kwargs,
     ) -> None:
         if pretrained:
             self.init_cfg = dict(type="Pretrained", checkpoint=pretrained)

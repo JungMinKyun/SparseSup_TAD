@@ -5,6 +5,11 @@ from .re2tal_slowfast import ResNet3dSlowFast_inv
 from .vit import VisionTransformerCP
 from .vit_adapter import VisionTransformerAdapter
 from .vit_ladder import VisionTransformerLadder
+from .vit_coc import VisionTransformerReasoningAdapter
+
+from .vjepa2 import VJEPA2Large, VJEPA2Huge
+from .vjepa2_adapter import VJEPA2LargeAdapter, VJEPA2HugeAdapter
+from .vjepa2_ladder import VJEPA2LargeLadder, VJEPA2HugeLadder
 
 __all__ = [
     "BackboneWrapper",
@@ -14,4 +19,12 @@ __all__ = [
     "VisionTransformerCP",
     "VisionTransformerAdapter",
     "VisionTransformerLadder",
+    "VisionTransformerReasoningAdapter",
+
+    "VJEPA2Large",
+    "VJEPA2Huge",
+    "VJEPA2LargeAdapter",
+    "VJEPA2HugeAdapter",
+    "VJEPA2LargeLadder",
+    "VJEPA2HugeLadder",
 ]

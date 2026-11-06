@@ -51,50 +51,76 @@ class LoadSnippetFrames:
         self.trunc_thresh = trunc_thresh
         self.crop_ratio = crop_ratio
 
-    def random_trunc(self, feats, trunc_len, gt_segments, gt_labels, offset=0, max_num_trials=200):
+    
+    def random_trunc(
+        self,
+        feats,
+        trunc_len,
+        gt_segments,
+        gt_labels,
+        offset=0,
+        max_num_trials=200,
+        return_window=False,
+    ):
         feat_len = feats.shape[0]
         num_segs = gt_segments.shape[0]
 
-        trunc_len = trunc_len
         if feat_len <= trunc_len:
-            if self.crop_ratio == None:  # do nothing
+            if self.crop_ratio is None:
+                if return_window:
+                    return feats, gt_segments, gt_labels, 0, feat_len
                 return feats, gt_segments, gt_labels
-            else:  # randomly crop the seq by setting trunc_len to a value in [l, r]
-                trunc_len = random.randint(
-                    max(round(self.crop_ratio[0] * feat_len), 1),
-                    min(round(self.crop_ratio[1] * feat_len), feat_len),
-                )
-                # corner case
-                if feat_len == trunc_len:
-                    return feats, gt_segments, gt_labels
 
-        # try a few times till a valid truncation with at least one action
+            trunc_len = random.randint(
+                max(round(self.crop_ratio[0] * feat_len), 1),
+                min(round(self.crop_ratio[1] * feat_len), feat_len),
+            )
+
+            if feat_len == trunc_len:
+                if return_window:
+                    return feats, gt_segments, gt_labels, 0, feat_len
+                return feats, gt_segments, gt_labels
+
+        # Original GT-aware crop selection
         for _ in range(max_num_trials):
-            # sample a random truncation of the video feats
             st = random.randint(0, feat_len - trunc_len)
             ed = st + trunc_len
-            window = np.array([st, ed], dtype=np.float32)
 
-            # compute the intersection between the sampled window and all segments
+            window = np.array([st, ed], dtype=np.float32)
             window = np.repeat(window[None, :], num_segs, axis=0)
-            left = np.maximum(window[:, 0] - offset, gt_segments[:, 0])
-            right = np.minimum(window[:, 1] + offset, gt_segments[:, 1])
+
+            left = np.maximum(
+                window[:, 0] - offset,
+                gt_segments[:, 0],
+            )
+            right = np.minimum(
+                window[:, 1] + offset,
+                gt_segments[:, 1],
+            )
+
             inter = np.clip(right - left, a_min=0, a_max=None)
             area_segs = np.abs(gt_segments[:, 1] - gt_segments[:, 0])
-            inter_ratio = inter / area_segs
+            inter_ratio = inter / np.maximum(area_segs, 1e-8)
 
-            # only select those segments over the thresh
             seg_idx = inter_ratio >= self.trunc_thresh
 
-            # with at least one action
             if seg_idx.sum().item() > 0:
                 break
 
         feats = feats[st:ed]
-        gt_segments = np.stack((left[seg_idx], right[seg_idx]), axis=1)  # [N,2] in feature grids
-        gt_segments = gt_segments - st  # shift the time stamps due to truncation
-        gt_labels = gt_labels[seg_idx]  # [N]
+
+        gt_segments = np.stack(
+            (left[seg_idx], right[seg_idx]),
+            axis=1,
+        )
+        gt_segments = gt_segments - st
+        gt_labels = gt_labels[seg_idx]
+
+        if return_window:
+            return feats, gt_segments, gt_labels, st, ed
+
         return feats, gt_segments, gt_labels
+
 
     def __call__(self, results):
         assert "total_frames" in results.keys(), "should have total_frames as a key"
@@ -196,50 +222,112 @@ class LoadFrames:
         self.trunc_thresh = trunc_thresh
         self.crop_ratio = crop_ratio
 
-    def random_trunc(self, feats, trunc_len, gt_segments, gt_labels, offset=0, max_num_trials=200):
+    
+    def random_trunc(
+        self,
+        feats,
+        trunc_len,
+        gt_segments,
+        gt_labels,
+        offset=0,
+        max_num_trials=200,
+        return_window=False,
+    ):
         feat_len = feats.shape[0]
         num_segs = gt_segments.shape[0]
 
-        trunc_len = trunc_len
         if feat_len <= trunc_len:
-            if self.crop_ratio == None:  # do nothing
+            if self.crop_ratio is None:
+                if return_window:
+                    return feats, gt_segments, gt_labels, 0, feat_len
                 return feats, gt_segments, gt_labels
-            else:  # randomly crop the seq by setting trunc_len to a value in [l, r]
-                trunc_len = random.randint(
-                    max(round(self.crop_ratio[0] * feat_len), 1),
-                    min(round(self.crop_ratio[1] * feat_len), feat_len),
-                )
-                # corner case
-                if feat_len == trunc_len:
-                    return feats, gt_segments, gt_labels
 
-        # try a few times till a valid truncation with at least one action
+            trunc_len = random.randint(
+                max(round(self.crop_ratio[0] * feat_len), 1),
+                min(round(self.crop_ratio[1] * feat_len), feat_len),
+            )
+
+            if feat_len == trunc_len:
+                if return_window:
+                    return feats, gt_segments, gt_labels, 0, feat_len
+                return feats, gt_segments, gt_labels
+
+        # Keep original GT-aware random cropping.
         for _ in range(max_num_trials):
-            # sample a random truncation of the video feats
             st = random.randint(0, feat_len - trunc_len)
             ed = st + trunc_len
+
             window = np.array([st, ed], dtype=np.float32)
-
-            # compute the intersection between the sampled window and all segments
             window = np.repeat(window[None, :], num_segs, axis=0)
-            left = np.maximum(window[:, 0] - offset, gt_segments[:, 0])
-            right = np.minimum(window[:, 1] + offset, gt_segments[:, 1])
-            inter = np.clip(right - left, a_min=0, a_max=None)
-            area_segs = np.abs(gt_segments[:, 1] - gt_segments[:, 0])
-            inter_ratio = inter / area_segs
 
-            # only select those segments over the thresh
+            left = np.maximum(
+                window[:, 0] - offset,
+                gt_segments[:, 0],
+            )
+            right = np.minimum(
+                window[:, 1] + offset,
+                gt_segments[:, 1],
+            )
+
+            inter = np.clip(right - left, a_min=0, a_max=None)
+            area_segs = np.abs(
+                gt_segments[:, 1] - gt_segments[:, 0]
+            )
+            inter_ratio = inter / np.maximum(area_segs, 1e-8)
+
             seg_idx = inter_ratio >= self.trunc_thresh
 
-            # with at least one action
             if seg_idx.sum().item() > 0:
                 break
 
         feats = feats[st:ed]
-        gt_segments = np.stack((left[seg_idx], right[seg_idx]), axis=1)  # [N,2] in feature grids
-        gt_segments = gt_segments - st  # shift the time stamps due to truncation
-        gt_labels = gt_labels[seg_idx]  # [N]
+
+        gt_segments = np.stack(
+            (left[seg_idx], right[seg_idx]),
+            axis=1,
+        )
+        gt_segments = gt_segments - st
+        gt_labels = gt_labels[seg_idx]
+
+        if return_window:
+            return feats, gt_segments, gt_labels, st, ed
+
         return feats, gt_segments, gt_labels
+
+
+    def random_trunc_unlabeled(
+        self,
+        feats,
+        trunc_len,
+        return_window=False,
+    ):
+        feat_len = feats.shape[0]
+
+        if feat_len <= trunc_len:
+            if self.crop_ratio is None:
+                if return_window:
+                    return feats, 0, feat_len
+                return feats
+
+            trunc_len = random.randint(
+                max(round(self.crop_ratio[0] * feat_len), 1),
+                min(round(self.crop_ratio[1] * feat_len), feat_len),
+            )
+
+            if feat_len == trunc_len:
+                if return_window:
+                    return feats, 0, feat_len
+                return feats
+
+        st = random.randint(0, feat_len - trunc_len)
+        ed = st + trunc_len
+
+        feats = feats[st:ed]
+
+        if return_window:
+            return feats, st, ed
+
+        return feats
 
     def __call__(self, results):
         assert "total_frames" in results.keys(), "should have total_frames as a key"
@@ -274,14 +362,88 @@ class LoadFrames:
             frame_idxs = np.arange(0, total_frames, frame_stride)
 
             # trunc the frame_idxs
-            frame_idxs, gt_segments, gt_labels = self.random_trunc(
-                frame_idxs,
-                trunc_len=frame_num,
-                gt_segments=results["gt_segments"] * self.scale_factor,  # gt segment should be mapped to frame level
-                gt_labels=results["gt_labels"],
-            )
-            results["gt_segments"] = gt_segments / self.scale_factor  # convert back to original scale
-            results["gt_labels"] = gt_labels
+            # frame_idxs, gt_segments, gt_labels = self.random_trunc(
+            #     frame_idxs,
+            #     trunc_len=frame_num,
+            #     gt_segments=results["gt_segments"] * self.scale_factor,  # gt segment should be mapped to frame level
+            #     gt_labels=results["gt_labels"],
+            # )
+            # results["gt_segments"] = gt_segments / self.scale_factor  # convert back to original scale
+            # results["gt_labels"] = gt_labels
+            
+            
+            # ---------------------------------------------------------
+            # Labeled / Unlabeled random truncation
+            # ---------------------------------------------------------
+            if (
+                "gt_segments" in results
+                and "gt_labels" in results
+                and len(results["gt_segments"]) > 0
+            ):
+                # Labeled: sparse GT determines crop
+                frame_idxs, gt_segments, gt_labels, st, ed = self.random_trunc(
+                    frame_idxs,
+                    trunc_len=frame_num,
+                    gt_segments=results["gt_segments"] * self.scale_factor,
+                    gt_labels=results["gt_labels"],
+                    return_window=True,
+                )
+
+                results["gt_segments"] = (
+                    gt_segments / self.scale_factor
+                )
+                results["gt_labels"] = gt_labels
+
+            else:
+                # Unlabeled: random crop without GT constraint
+                frame_idxs, st, ed = self.random_trunc_unlabeled(
+                    frame_idxs,
+                    trunc_len=frame_num,
+                    return_window=True,
+                )
+
+                results["gt_segments"] = np.zeros(
+                    (0, 2), dtype=np.float32
+                )
+                results["gt_labels"] = np.zeros(
+                    (0,), dtype=np.int32
+                )
+
+
+            # ---------------------------------------------------------
+            # Oracle Full GT: apply the SAME crop
+            # ---------------------------------------------------------
+            if "oracle_gt_segments" in results:
+
+                oracle_segments = np.asarray(
+                    results["oracle_gt_segments"],
+                    dtype=np.float32,
+                ).reshape(-1, 2).copy()
+
+                oracle_segments *= self.scale_factor
+
+                # Keep every oracle action intersecting the crop
+                oracle_segments[:, 0] = np.maximum(
+                    oracle_segments[:, 0], st
+                )
+                oracle_segments[:, 1] = np.minimum(
+                    oracle_segments[:, 1], ed
+                )
+
+                valid = (
+                    oracle_segments[:, 1] > oracle_segments[:, 0]
+                )
+
+                oracle_segments = oracle_segments[valid]
+
+                # Shift into crop-local feature-grid coordinates
+                oracle_segments = (
+                    oracle_segments - st
+                ) / self.scale_factor
+
+                results["oracle_gt_segments"] = oracle_segments.astype(
+                    np.float32
+                )
 
             # pad the frame_idxs
             if len(frame_idxs) < frame_num:

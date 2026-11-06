@@ -4,12 +4,13 @@ import torch.nn as nn
 from torch.nn.modules.batchnorm import _BatchNorm
 import torch.utils.checkpoint as cp
 
+import numpy as np
+
 from mmengine.dataset import Compose
 from mmengine.registry import MODELS as MM_BACKBONES
 from mmengine.runner import load_checkpoint
 
 BACKBONES = MM_BACKBONES
-
 
 class BackboneWrapper(nn.Module):
     def __init__(self, cfg):
@@ -24,7 +25,16 @@ class BackboneWrapper(nn.Module):
         # custom settings: pretrained checkpoint, post_processing_pipeline, norm_eval, freeze_backbone
         # 1. load the pretrained model
         if hasattr(custom_cfg, "pretrain") and custom_cfg.pretrain is not None:
-            load_checkpoint(self.model, custom_cfg.pretrain, map_location="cpu")
+            if hasattr(torch.serialization, "add_safe_globals"):
+                torch.serialization.add_safe_globals(
+                    [np.core.multiarray.scalar]
+                )
+
+            load_checkpoint(
+                self.model,
+                custom_cfg.pretrain,
+                map_location="cpu",
+            )
         else:
             print(
                 "Warning: no pretrain path is provided, the backbone will be randomly initialized, "
@@ -50,6 +60,81 @@ class BackboneWrapper(nn.Module):
         self.freeze_backbone = getattr(custom_cfg, "freeze_backbone", False)
 
         print("freeze_backbone: {}, norm_eval: {}".format(self.freeze_backbone, self.norm_eval))
+        
+        ############ Window Augmentation Code (Frame-wise) ############
+        # # 6. temporal compression before ViT
+        # self.temporal_compress_cfg = getattr(custom_cfg, "temporal_compress", None)
+
+        # if self.temporal_compress_cfg is not None:
+        #     self.use_temporal_compress = getattr(self.temporal_compress_cfg, "enable", False)
+        #     self.temporal_compress_target_size = getattr(self.temporal_compress_cfg, "target_size", None)
+        #     self.temporal_compress_method = getattr(self.temporal_compress_cfg, "method", "avg_pool")
+
+        #     assert self.temporal_compress_target_size is not None, \
+        #         "target_size should be provided when using temporal_compress"
+
+        #     assert self.temporal_compress_method in [
+        #         "avg_pool",
+        #         "max_pool",
+        #         "uniform_sample",
+        #         "linear",
+        #     ], f"Unsupported temporal_compress method: {self.temporal_compress_method}"
+
+        # else:
+        #     self.use_temporal_compress = False
+        #     self.temporal_compress_target_size = None
+        #     self.temporal_compress_method = None
+        ############ Window Augmentation Code (Frame-wise) ############
+        
+        ############ Window Augmentation Code (Clip-wise) ############
+        # 6. clip-level compression before ViT
+        # NOTE:
+        # We reuse custom_cfg.temporal_compress from the config.
+        # target_size means effective total frames, e.g. 384.
+        # Internally, we convert it to target number of clips: 384 // clip_len = 24.
+
+        self.temporal_compress_cfg = getattr(custom_cfg, "temporal_compress", None)
+
+        if self.temporal_compress_cfg is not None:
+            self.use_temporal_compress = getattr(self.temporal_compress_cfg, "enable", False)
+            self.temporal_compress_target_size = getattr(self.temporal_compress_cfg, "target_size", None)
+            self.temporal_compress_method = getattr(self.temporal_compress_cfg, "method", "avg_pool")
+
+            assert self.temporal_compress_target_size is not None, \
+                "target_size should be provided when using temporal_compress"
+
+            assert self.temporal_compress_method in [
+                "avg_pool",
+                "max_pool",
+                "uniform_sample",
+                "linear",
+            ], f"Unsupported temporal_compress method: {self.temporal_compress_method}"
+
+        else:
+            self.use_temporal_compress = False
+            self.temporal_compress_target_size = None
+            self.temporal_compress_method = None
+
+
+        # clip-level compression settings
+        # model_cfg.backbone.num_frames is 16 in your config.
+        self.clip_len = getattr(model_cfg.backbone, "num_frames", 16)
+
+        # Reuse temporal_compress switch for clip_compress.
+        self.use_clip_compress = self.use_temporal_compress
+
+        if self.use_clip_compress:
+            assert self.temporal_compress_target_size % self.clip_len == 0, \
+                f"temporal_compress.target_size should be divisible by clip_len. " \
+                f"Got target_size={self.temporal_compress_target_size}, clip_len={self.clip_len}"
+
+            # e.g. 384 // 16 = 24 clips
+            self.clip_compress_target_size = self.temporal_compress_target_size // self.clip_len
+            self.clip_compress_method = self.temporal_compress_method
+        else:
+            self.clip_compress_target_size = None
+            self.clip_compress_method = None
+        ############ Window Augmentation Code (Clip-wise) ############
 
         # 6. whether to use temporal activation checkpointing
         self.use_temporal_checkpointing = getattr(custom_cfg, "temporal_checkpointing", False)
@@ -79,8 +164,43 @@ class BackboneWrapper(nn.Module):
             training=False,  # for blending, which is not used in openTAD
         )
 
+        ############ Window Augmentation Code (Frame-wise) ############
+        # temporal compression: [B, N, C, T, H, W] -> [B, N, C, K, H, W]
+        # if self.use_temporal_compress:
+        #     frames = self.temporal_compress(
+        #         frames,
+        #         target_size=self.temporal_compress_target_size,
+        #         method=self.temporal_compress_method,
+        #     )
+        ############ Window Augmentation Code (Frame-wise) ############
+        
+        ############ Window Augmentation Code (Clip-wise) ############
+        # clip-level compression:
+        # [B, N, C, Total_T, H, W]
+        # -> [B, target_clip_num, C, clip_len, H, W]
+        if self.use_clip_compress:
+            frames = self.clip_compress(
+                frames,
+                clip_len=self.clip_len,
+                target_size=self.clip_compress_target_size,
+                method=self.clip_compress_method,
+            )
+            # [B, K, C, clip_len, H, W]
+
+            B, K, C, T, H, W = frames.shape
+
+            # make it compatible with the existing post_processing_pipeline
+            # [B, K, C, T, H, W] -> [B*K, 1, C, T, H, W]
+            frames = frames.view(B * K, 1, C, T, H, W).contiguous()
+
+            apply_pre_processing = False
+        else:
+            apply_pre_processing = True
+        ############ Window Augmentation Code (Clip-wise) ############
+        
         # pre_processing_pipeline:
-        if self.pre_processing_pipeline is not None:
+        # if self.pre_processing_pipeline is not None:
+        if apply_pre_processing and self.pre_processing_pipeline is not None:
             frames = self.pre_processing_pipeline(dict(frames=frames))["frames"]
 
         # flatten the batch dimension and num_segs dimension
@@ -175,3 +295,165 @@ class BackboneWrapper(nn.Module):
         else:
             video_feat = torch.cat(video_feat, dim=chunk_dim)
         return video_feat
+
+    ############ Window Augmentation Code (Frame-wise) ############
+    def temporal_compress(self, frames, target_size, method="avg_pool"):
+        """
+        Compress temporal dimension before ViT.
+
+        Args:
+            frames: Tensor, [B, N, C, T, H, W]
+            target_size: int, target temporal length K
+            method: str, avg_pool / max_pool / uniform_sample / linear
+
+        Returns:
+            Tensor, [B, N, C, K, H, W]
+        """
+        assert frames.dim() == 6, \
+            f"Expected frames with shape [B,N,C,T,H,W], but got {frames.shape}"
+
+        B, N, C, T, H, W = frames.shape
+
+        if target_size == T:
+            return frames
+
+        assert target_size < T, \
+            f"target_size should be smaller than input T. Got target_size={target_size}, T={T}"
+
+        if method in ["avg_pool", "max_pool"]:
+            assert T % target_size == 0, \
+                f"For {method}, T should be divisible by target_size. Got T={T}, target_size={target_size}"
+
+            ratio = T // target_size
+            frames = frames.view(B, N, C, target_size, ratio, H, W)
+
+            if method == "avg_pool":
+                frames = frames.mean(dim=4)
+            elif method == "max_pool":
+                frames = frames.max(dim=4).values
+
+            return frames.contiguous()
+
+        elif method == "uniform_sample":
+            indices = torch.linspace(
+                0, T - 1, steps=target_size, device=frames.device
+            ).long()
+            frames = frames.index_select(dim=3, index=indices)
+            return frames.contiguous()
+
+        elif method == "linear":
+            # interpolate temporal dimension
+            frames = frames.permute(0, 1, 3, 2, 4, 5).contiguous()
+            # [B, N, T, C, H, W]
+            frames = frames.view(B * N, T, C * H * W)
+            frames = frames.transpose(1, 2)
+            # [B*N, C*H*W, T]
+
+            frames = torch.nn.functional.interpolate(
+                frames,
+                size=target_size,
+                mode="linear",
+                align_corners=False,
+            )
+
+            frames = frames.transpose(1, 2)
+            frames = frames.view(B, N, target_size, C, H, W)
+            frames = frames.permute(0, 1, 3, 2, 4, 5).contiguous()
+            # [B, N, C, K, H, W]
+            return frames
+
+        else:
+            raise ValueError(f"Unsupported temporal compression method: {method}")
+        ############ Window Augmentation Code (Frame-wise) ############
+        
+    ############ Window Augmentation Code (Clip-wise) ############
+    def clip_compress(self, frames, clip_len, target_size, method="avg_pool"):
+        """
+        Clip-level compression before ViT.
+
+        Args:
+            frames: Tensor, [B, N, C, Total_T, H, W]
+                    Usually [B, 1, C, 768, H, W]
+            clip_len: int, number of frames per clip, e.g., 16
+            target_size: int, target number of clips, e.g., 24
+            method: str, avg_pool / max_pool / uniform_sample / linear
+
+        Returns:
+            Tensor, [B, target_size, C, clip_len, H, W]
+        """
+        assert frames.dim() == 6, \
+            f"Expected frames with shape [B,N,C,T,H,W], but got {frames.shape}"
+
+        B, N, C, Total_T, H, W = frames.shape
+
+        assert N == 1, \
+            f"clip_compress assumes input before chunking: [B,1,C,T,H,W]. Got N={N}"
+
+        assert Total_T % clip_len == 0, \
+            f"Total_T should be divisible by clip_len. Got Total_T={Total_T}, clip_len={clip_len}"
+
+        num_clips = Total_T // clip_len
+
+        if target_size == num_clips:
+            return frames.view(B, num_clips, C, clip_len, H, W).contiguous()
+
+        assert target_size < num_clips, \
+            f"target_size should be smaller than num_clips. Got target_size={target_size}, num_clips={num_clips}"
+
+        # [B, 1, C, Total_T, H, W]
+        # -> [B, num_clips, C, clip_len, H, W]
+        frames = frames.view(B, N, C, num_clips, clip_len, H, W)
+        frames = frames.squeeze(1)  # [B, num_clips, C, clip_len, H, W]
+        frames = frames.permute(0, 1, 2, 3, 4, 5).contiguous()
+
+        if method in ["avg_pool", "max_pool"]:
+            assert num_clips % target_size == 0, \
+                f"For {method}, num_clips should be divisible by target_size. " \
+                f"Got num_clips={num_clips}, target_size={target_size}"
+
+            ratio = num_clips // target_size
+
+            # [B, num_clips, C, clip_len, H, W]
+            # -> [B, target_size, ratio, C, clip_len, H, W]
+            frames = frames.view(B, target_size, ratio, C, clip_len, H, W)
+
+            if method == "avg_pool":
+                frames = frames.mean(dim=2)
+            elif method == "max_pool":
+                frames = frames.max(dim=2).values
+
+            return frames.contiguous()
+
+        elif method == "uniform_sample":
+            indices = torch.linspace(
+                0, num_clips - 1, steps=target_size, device=frames.device
+            ).long()
+
+            frames = frames.index_select(dim=1, index=indices)
+            return frames.contiguous()
+
+        elif method == "linear":
+            # Interpolate along clip dimension.
+            # [B, num_clips, C, clip_len, H, W]
+            # -> [B, C*clip_len*H*W, num_clips]
+            frames = frames.permute(0, 2, 3, 4, 5, 1).contiguous()
+            frames = frames.view(B, C * clip_len * H * W, num_clips)
+
+            frames = torch.nn.functional.interpolate(
+                frames,
+                size=target_size,
+                mode="linear",
+                align_corners=False,
+            )
+
+            # [B, C*clip_len*H*W, target_size]
+            # -> [B, target_size, C, clip_len, H, W]
+            frames = frames.view(B, C, clip_len, H, W, target_size)
+            frames = frames.permute(0, 5, 1, 2, 3, 4).contiguous()
+
+            return frames
+
+        else:
+            raise ValueError(f"Unsupported clip compression method: {method}")
+        
+        ############ Window Augmentation Code (Clip-wise) ############

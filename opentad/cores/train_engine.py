@@ -1,6 +1,9 @@
 import copy
 import torch
 import tqdm
+##
+import time
+##
 from opentad.utils.misc import AverageMeter, reduce_loss
 
 
@@ -19,12 +22,33 @@ def train_one_epoch(
     """Training the model for one epoch"""
 
     logger.info("[Train]: Epoch {:d} started".format(curr_epoch))
+    
+    ##
+    # epoch_start = time.perf_counter()
+    ##
+
     losses_tracker = {}
     num_iters = len(train_loader)
+    
+    ##
+    # logger.info(f"[DEBUG] num_iters in train_loader = {num_iters}")
+    ##
+    
     use_amp = False if scaler is None else True
 
     model.train()
+    
+    ##
+    # logger.info("[DEBUG] enter for-loop over train_loader") 
+    ##
+    
     for iter_idx, data_dict in enumerate(train_loader):
+    
+        ##
+        # logger.info(f"[DEBUG] got first batch, iter_idx={iter_idx}")
+        # iter_start = time.perf_counter()
+        ##
+    
         optimizer.zero_grad()
 
         # current learning rate
@@ -34,9 +58,17 @@ def train_one_epoch(
                 curr_backbone_lr = scheduler.get_last_lr()[0]
         curr_det_lr = scheduler.get_last_lr()[-1]
 
+        ##
+        # fwd_start = time.perf_counter()
+        ##
+
         # forward pass
         with torch.cuda.amp.autocast(dtype=torch.float16, enabled=use_amp):
             losses = model(**data_dict, return_loss=True)
+        
+        ##
+        # fwd_end = time.perf_counter()
+        ##
 
         # compute the gradients
         if use_amp:
@@ -64,12 +96,20 @@ def train_one_epoch(
         if model_ema is not None:
             model_ema.update(model)
 
+        ##
+        # optim_end = time.perf_counter()
+        ##
+
         # track all losses
         losses = reduce_loss(losses)  # only for log
         for key, value in losses.items():
             if key not in losses_tracker:
                 losses_tracker[key] = AverageMeter()
             losses_tracker[key].update(value.item())
+
+        ##
+        # iter_end = time.perf_counter()
+        ##
 
         # printing each logging_interval
         if ((iter_idx != 0) and (iter_idx % logging_interval) == 0) or ((iter_idx + 1) == num_iters):
@@ -81,8 +121,24 @@ def train_one_epoch(
             if curr_backbone_lr is not None:
                 block4 = "lr_backbone={:.1e}".format(curr_backbone_lr) + "  " + block4
             block5 = "mem={:.0f}MB".format(torch.cuda.max_memory_allocated() / 1024.0 / 1024.0)
+
+            ##
+            # block_time = (
+            #     f"time_iter={iter_end - iter_start:.3f}s "
+            #     f"(fwd={fwd_end - fwd_start:.3f}s, "
+            #     f"bwd+opt={optim_end - fwd_end:.3f}s)"
+            # )
+            # logger.info("  ".join([block1, block2, "  ".join(block3), block4, block5, block_time]))
+            ##
+
             logger.info("  ".join([block1, block2, "  ".join(block3), block4, block5]))
 
+    ##
+    # epoch_end = time.perf_counter()
+    # logger.info(
+    #     f"[TIME][Train] Epoch {curr_epoch} finished in {epoch_end - epoch_start:.3f} seconds"
+    # )
+    ##
 
 def val_one_epoch(
     val_loader,

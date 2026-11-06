@@ -83,6 +83,21 @@ class ConvertToTensor:
     def __call__(self, results):
         for key in self.keys:
             results[key] = to_tensor(results[key])
+
+            ### DEBUG FOR THUMOS ###
+            # if key == "imgs":
+            #     x = results[key]
+            #     flat = x.reshape(-1)
+            #     print(
+            #         f"[DEBUG][ConvertToTensor] "
+            #         f"video={results.get('video_name', 'unknown')} "
+            #         f"shape={tuple(x.shape)} dtype={x.dtype} "
+            #         f"min={flat.min().item():.6f} max={flat.max().item():.6f} "
+            #         f"sample={flat[:10].tolist()}",
+            #         flush=True,
+            #     )
+            ### DEBUG FOR THUMOS ###
+
         return results
 
     def __repr__(self):

@@ -1,3 +1,4 @@
+import numpy as np
 import json
 import os
 from mmengine.dataset import Compose
@@ -18,6 +19,9 @@ class PaddingDataset:
         class_agnostic=False,  # if True, the class index will be replaced by 0
         block_list=None,  # some videos might be missed in the features or videos, we need to block them
         test_mode=False,  # if True, running on test mode with no annotation
+        
+        include_empty_gt=False,
+        
         # for feature setting
         feature_stride=-1,  # the frames between two adjacent features, such as 4 frames
         sample_stride=1,  # if you want to extract the feature[::sample_stride]
@@ -37,6 +41,7 @@ class PaddingDataset:
         self.class_agnostic = class_agnostic
         self.filter_gt = filter_gt
         self.test_mode = test_mode
+        self.include_empty_gt = include_empty_gt
         self.pipeline = Compose(pipeline)
 
         # feature settings
@@ -73,8 +78,14 @@ class PaddingDataset:
                 video_anno = {}
             else:
                 video_anno = self.get_gt(video_info)
-                if video_anno == None:  # have no valid gt
-                    continue
+                if video_anno is None:  # have no valid gt
+                    if not self.include_empty_gt:                    
+                        continue
+                    
+                    video_anno = dict(
+                        gt_segments=np.zeros((0, 2), dtype=np.float32),
+                        gt_labels=np.zeros((0,), dtype=np.int32),
+                    )
 
             self.data_list.append([video_name, video_info, video_anno])
         assert len(self.data_list) > 0, f"No data found in {self.subset_name} subset."

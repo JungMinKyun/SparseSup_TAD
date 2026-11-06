@@ -7,6 +7,8 @@ from .gtad import GTAD
 from .tsi import TSI
 from .etad import ETAD
 from .actionformer import ActionFormer
+from .actionformer_spot_aux import ActionFormerSpotAux
+from .actionformer_neg import ActionFormerNeg
 from .tridet import TriDet
 from .temporalmaxer import TemporalMaxer
 from .detr import DETR
@@ -15,6 +17,7 @@ from .tadtr import TadTR
 from .vsgn import VSGN
 from .mamba import VideoMambaSuite
 from .dyfadet import DyFADet
+from .actionformer_apl import ActionFormerAPL
 
 __all__ = [
     "BaseDetector",
@@ -34,4 +37,7 @@ __all__ = [
     "DETR",
     "DeformableDETR",
     "TadTR",
+    "ActionFormerSpotAux",
+    "ActionFormerNeg",
+    "ActionFormerAPL",
 ]

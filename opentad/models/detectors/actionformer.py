@@ -87,7 +87,7 @@ class ActionFormer(SingleStageDetector):
         losses["cost"] = sum(_value for _key, _value in losses.items())
         return losses
 
-    def forward_test(self, inputs, masks, metas=None, infer_cfg=None, **kwargs):
+    def forward_test(self, inputs, masks, metas=None, infer_cfg=None, return_npl_raw=False, **kwargs):
         if self.with_backbone:
             x = self.backbone(inputs)
         else:
@@ -101,7 +101,12 @@ class ActionFormer(SingleStageDetector):
         if self.with_neck:
             x, masks = self.neck(x, masks)
 
-        rpn_proposals, rpn_scores = self.rpn_head.forward_test(x, masks, **kwargs)
+        outputs = self.rpn_head.forward_test(x, masks, return_npl_raw=return_npl_raw, **kwargs)
+
+        if return_npl_raw:
+            return outputs
+
+        rpn_proposals, rpn_scores = outputs
         predictions = rpn_proposals, rpn_scores
         return predictions
 

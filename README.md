@@ -1,3 +1,9 @@
+# ActivityNet IDRIS sparse benchmark checkout
+
+Git 업로드 대상과 서버 준비 사항은 [DEPLOYMENT.md](DEPLOYMENT.md),
+30개 Stage2/3 Slurm 실행은 [Slurm README](scripts/baseline_anno_fold/anet/slurms/README.md)를 참고하세요.
+아래는 upstream OpenTAD 안내이며, 이 checkout은 Stage2/3 실행용으로 구성했습니다.
+
 # OpenTAD: An Open-Source Temporal Action Detection Toolbox.
 
 <p align="left">

@@ -30,10 +30,17 @@ class BaseDetector(torch.nn.Module):
         if infer_cfg.load_from_raw_predictions:  # easier and faster to tune the hyper parameter in postprocessing
             predictions = load_predictions(metas, infer_cfg)
         else:
-            predictions = self.forward_test(inputs, masks, metas, infer_cfg)
+            raw_head = None
+            if infer_cfg.get("save_dense_head", False):
+                raw_head = self.forward_test(inputs, masks, metas, infer_cfg, return_npl_raw=True)
+                predictions = raw_head["proposals"], raw_head["scores"]
+            else:
+                predictions = self.forward_test(inputs, masks, metas, infer_cfg)
 
             if infer_cfg.save_raw_prediction:  # save the predictions to disk
-                save_predictions(predictions, metas, infer_cfg.folder)
+                save_predictions(predictions, metas, infer_cfg.folder,
+                                 save_window_metadata=infer_cfg.get("save_window_metadata", False),
+                                 raw_head=raw_head)
 
         # step2: detection post processing
         results = self.post_processing(predictions, metas, post_cfg, **kwargs)

@@ -1,3 +1,6 @@
+import os
+import time
+
 import numpy as np
 from copy import deepcopy
 from .base import SlidingWindowDataset, PaddingDataset, filter_same_annotation
@@ -27,17 +30,52 @@ class EpicKitchensPaddingDataset(PaddingDataset):
             return filter_same_annotation(annotation)
 
     def __getitem__(self, index):
+        ##
+        # print(f"[DEBUG][Padding] enter __getitem__, index={index}", flush=True)
+        # t0 = time.perf_counter()
+        # try:
+        #     video_name, video_info, video_anno = self.data_list[index]
+        # except Exception as e:
+        #     print(f"[DEBUG][Padding] ERROR when reading data_list[{index}]: {e}", flush=True)
+        #     raise
+
+        # print(f"[DEBUG][Padding] got meta for index={index}, video_name={video_name}", flush=True)
+        ##
+
         video_name, video_info, video_anno = self.data_list[index]
+
+        if index == 0:
+            print(f"[DEBUG][Padding] __getitem__ start, index={index}, video_name={video_name}", flush=True)
 
         if video_anno != {}:
             video_anno = deepcopy(video_anno)  # avoid modify the original dict
             video_anno["gt_segments"] = video_anno["gt_segments"] - self.offset_frames
             video_anno["gt_segments"] = video_anno["gt_segments"] / self.snippet_stride
+        
+        ###
+        participant = video_name.split("_")[0]
+        video_data_path = os.path.join(self.data_path, participant, "videos")
+        ###
+
+        ##        
+        # exists = os.path.exists(video_data_path)
+        # print(
+        #     f"[DEBUG][Padding] data_path={video_data_path}, exists={exists}",
+        #     flush=True,
+        # )
+
+        # t1 = time.perf_counter()
+        # print(
+        #     f"[DEBUG][Padding] before pipeline, prep_time={t1 - t0:.3f}s",
+        #     flush=True,
+        # )
+        ##
 
         results = self.pipeline(
             dict(
                 video_name=video_name,
-                data_path=self.data_path,
+                # data_path=self.data_path,
+                data_path=video_data_path,
                 sample_stride=self.sample_stride,
                 snippet_stride=self.snippet_stride,
                 fps=self.fps,
@@ -46,6 +84,13 @@ class EpicKitchensPaddingDataset(PaddingDataset):
                 **video_anno,
             )
         )
+        ##
+        # t2 = time.perf_counter()
+        # print(
+        #     f"[DEBUG][Padding] after pipeline, pipeline_time={t2 - t1:.3f}s, total={t2 - t0:.3f}s",
+        #     flush=True,
+        # )
+        ##
         return results
 
 
@@ -79,10 +124,16 @@ class EpicKitchensSlidingDataset(SlidingWindowDataset):
             video_anno["gt_segments"] = video_anno["gt_segments"] - window_snippet_centers[0] - self.offset_frames
             video_anno["gt_segments"] = video_anno["gt_segments"] / self.snippet_stride
 
+        ###
+        participant = video_name.split("_")[0]
+        video_data_path = os.path.join(self.data_path, participant, "videos")
+        ###
+
         results = self.pipeline(
             dict(
                 video_name=video_name,
-                data_path=self.data_path,
+                # data_path=self.data_path,
+                data_path=video_data_path,
                 window_size=self.window_size,
                 # trunc window setting
                 feature_start_idx=int(window_snippet_centers[0] / self.snippet_stride),

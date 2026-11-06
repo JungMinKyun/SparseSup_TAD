@@ -11,14 +11,33 @@ def boundary_choose(score):
     return mask
 
 
-def save_predictions(predictions, metas, folder):
+def save_predictions(predictions, metas, folder, save_window_metadata=False, raw_head=None):
     for idx in range(len(metas)):
         video_name = metas[idx]["video_name"]
 
-        file_path = os.path.join(folder, f"{video_name}.pkl")
         prediction = [data[idx] for data in predictions]
-        with open(file_path, "wb") as outfile:
-            pickle.dump(prediction, outfile, pickle.HIGHEST_PROTOCOL)
+        if save_window_metadata:
+            if 'window_start_frame' not in metas[idx]:
+                raise ValueError('Window raw saving requires window_start_frame metadata')
+            import uuid
+            start = float(metas[idx]['window_start_frame'])
+            file_path = os.path.join(folder, f"{video_name}__start{start:.6f}.pkl")
+            prediction = dict(predictions=[x.detach().cpu() if torch.is_tensor(x) else x for x in prediction],
+                              meta=metas[idx], format_version=1)
+            if raw_head is not None:
+                prediction['head'] = {
+                    key: [value.detach().cpu() if key == 'points' else value[idx].detach().cpu()
+                          for value in raw_head[key]]
+                    for key in ('cls_pred', 'reg_pred', 'points', 'mask_list')
+                }
+            temp_path = file_path + '.' + uuid.uuid4().hex + '.tmp'
+            with open(temp_path, "wb") as outfile:
+                pickle.dump(prediction, outfile, pickle.HIGHEST_PROTOCOL)
+            os.replace(temp_path, file_path)
+        else:
+            file_path = os.path.join(folder, f"{video_name}.pkl")
+            with open(file_path, "wb") as outfile:
+                pickle.dump(prediction, outfile, pickle.HIGHEST_PROTOCOL)
 
 
 def load_single_prediction(metas, folder):
