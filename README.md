@@ -1,10 +1,3 @@
-# ActivityNet IDRIS sparse benchmark checkout
-
-Git 업로드 대상과 서버 준비 사항은 [DEPLOYMENT.md](DEPLOYMENT.md),
-30개 Stage2/3 Slurm 실행은 [Slurm README](scripts/baseline_anno_fold/anet/slurms/README.md)를 참고하세요.
-아래는 upstream OpenTAD 안내이며, 이 checkout은 Stage2/3 실행용으로 구성했습니다.
-
-# OpenTAD: An Open-Source Temporal Action Detection Toolbox.
 
 <p align="left">
 <a href="https://arxiv.org/abs/2502.20361" alt="arXiv">
@@ -17,22 +10,7 @@ Git 업로드 대상과 서버 준비 사항은 [DEPLOYMENT.md](DEPLOYMENT.md),
     <img src="https://img.shields.io/github/stars/sming256/opentad" /></a>
 </p>
 
-OpenTAD is an open-source temporal action detection (TAD) toolbox based on PyTorch.
-
-
-## 🥳 What's New
-
-- **[2024/07/25]** 🔥 We rank 1st in the [Action Recognition](https://codalab.lisn.upsaclay.fr/competitions/776#results), [Action Detection](https://codalab.lisn.upsaclay.fr/competitions/707), and [Audio-Based Interaction Detection](https://codalab.lisn.upsaclay.fr/competitions/17921#results) tasks of the EPIC-KITCHENS-100 2024 Challenge, as well as 1st place in the [Moment Queries](https://eval.ai/web/challenges/challenge-page/1626/leaderboard/3913) task of the Ego4D 2024 Challenge! Code is released at [CausalTAD (arxiv'24)](configs/causaltad/).
-- **[2024/07/07]** 🔥 We support [DyFADet (ECCV'24)](configs/dyfadet/). Thanks to the authors's effort!
-- **[2024/06/14]** We release [version v0.3](docs/en/changelog.md), which brings many new features and improvements.
-- **[2024/04/17]** We release the [AdaTAD (CVPR'24)](configs/adatad), which can achieve average mAP of 42.90% on ActivityNet and 77.07% on THUMOS14.
-
-## 📖 Major Features
-
-- **Support SoTA TAD methods with modular design.** We decompose the TAD pipeline into different components, and implement them in a modular way. This design makes it easy to implement new methods and reproduce existing methods.
-- **Support multiple TAD datasets.** We support 9 TAD datasets, including ActivityNet-1.3, THUMOS-14, HACS, Ego4D-MQ, EPIC-Kitchens-100, FineAction, Multi-THUMOS, Charades, and EPIC-Sounds Detection datasets.
-- **Support feature-based training and end-to-end training.** The feature-based training can easily be extended to end-to-end training with raw video input, and the video backbone can be easily replaced.
-- **Release various pre-extracted features.** We release the feature extraction code, as well as many pre-extracted features on each dataset.
+This Repository built on OpenTAD
 
 ## 🌟 Model Zoo
 
